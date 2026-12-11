@@ -1,0 +1,29 @@
+name: YouTube 频道更新检查
+
+on:
+  schedule:
+    # 公开仓库 Actions 分钟数不限，每 10 分钟检查一次
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 签出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 检查频道更新并回传
+        run: node check.js
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          SHARE_CODE: ${{ secrets.SHARE_CODE }}
